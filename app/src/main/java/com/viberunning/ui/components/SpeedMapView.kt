@@ -232,8 +232,8 @@ fun SpeedMapView(
                         data = rawData,
                         colorMode = colorMode,
                         useImperial = useImperial,
-                        filterMin = activeMin.toDouble(),
-                        filterMax = activeMax.toDouble(),
+                        filterMin = activeMin,
+                        filterMax = activeMax,
                         absoluteMin = activeAbsMin.toDouble(),
                         absoluteMax = activeAbsMax.toDouble(),
                         colorStops = activeColorStops,
@@ -321,8 +321,8 @@ private fun DrawScope.drawFilteredRoute(
     data: RawMapData,
     colorMode: MapColorMode,
     useImperial: Boolean,
-    filterMin: Double,
-    filterMax: Double,
+    filterMin: Float,
+    filterMax: Float,
     absoluteMin: Double,
     absoluteMax: Double,
     colorStops: List<Color>,
@@ -365,7 +365,10 @@ private fun DrawScope.drawFilteredRoute(
             }
         }
 
-        if (value < filterMin || value > filterMax) continue
+        // Compare in Float, like the slider's bounds: converting the bound to Float can round it
+        // past the run's own min or max, which would hide those segments at full range
+        val filterValue = value.toFloat()
+        if (filterValue < filterMin || filterValue > filterMax) continue
 
         val fraction = ((value - absoluteMin) / colorSpan).toFloat().coerceIn(0f, 1f)
         val color = interpolateColor(fraction, colorStops)
